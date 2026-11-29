@@ -75,7 +75,7 @@ const VENDOR_EXT: Record<string, "png" | "svg"> = {
 /**
  * 图标资源版本号：logo 文件替换 / 补齐后递增，强制客户端绕开旧的失败缓存。
  */
-const LOGO_VERSION = "3";
+const LOGO_VERSION = "4";
 
 /**
  * 模型 id → 产品 logo 家族文件名（public/product-logos/ 下）。
@@ -84,17 +84,20 @@ const LOGO_VERSION = "3";
  */
 const MODEL_LOGO: Record<string, string> = {
   "gemini-4-carbon": "gemini.png",
+  "gemini-4-hydrogen": "gemini.png",
   "gemini-4-argon": "gemini.png",
   "gemini-3-8-flash": "gemini.png",
   "gemini-3-5-flash-lite": "gemini.png",
   "claude-opus-5-5": "claude.png",
   "claude-sonnet-5-5": "claude.png",
   "claude-fable-5-1": "claude.png",
+  "claude-fable-5-2": "claude.png",
   "claude-haiku-5-5": "claude.png",
   "gpt-6-astra": "openai.png",
   "gpt-6-1-sol": "openai.png",
   "gpt-6-1-terra": "openai.png",
   "gpt-6-luna": "openai.png",
+  "gpt-oss-120b": "openai.png",
   "kimi-k3-1-pro": "kimi.png",
   "kimi-k3": "kimi.png",
   "kimi-k3-low": "kimi.png",
@@ -106,6 +109,7 @@ const MODEL_LOGO: Record<string, string> = {
   "kimi-k2-0905": "kimi-k2.png",
   "kimi-linear-48b-a3b-instruct": "kimi.png",
   "qwen3-8-max": "qwen.png",
+  "qwen3-8-flash-next": "qwen.png",
   "qwen3-8-27b": "qwen.png",
   "deepseek-v4-1-flash-1017": "deepseek.png",
   "deepseek-v4-pro-0813": "deepseek.png",
@@ -132,6 +136,7 @@ const MODEL_LOGO: Record<string, string> = {
   // Meta 2026-10 起前沿模型改名 Muse 家族，共用 Meta 家族标（meta.svg）；
   // Reflection AI 用官网 icon（reflection.png，96×96）；Nanbeige 无独立品牌标，用中性占位图（nanbeige.svg）。
   "muse-wonder": "meta.svg",
+  "muse-ember": "meta.svg",
   "muse-wonder-full": "meta.svg",
   "muse-spark-open": "meta.svg",
   "muse-glimmer": "meta.svg",

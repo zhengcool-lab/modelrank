@@ -1,0 +1,140 @@
+========================================================
+ModelRank 新模型发现报告　　生成时间：2026-11-29 23:23（CST）
+========================================================
+
+【对比基线说明】
+- 生产快照：apps/web/src/lib/seed-data.ts 的 UI_MODELS 顶层 54 条（快照时间 2026-11-13）。
+- 本轮 AA 基线：平台通道分页抓取 Artificial Analysis 榜单
+  https://artificialanalysis.ai/leaderboards/models （2026-11-29 晚，II v5.0.x）。
+- 本地管道产物 data-pipeline/out/models.json 今早一次运行只落了 OpenRouter vendor 行，
+  AA 行 score 全为 None；aa_models_full.json 仍是 11-07 旧快照。本机直连 AA 超时
+  （curl/Python 均不可达，本地代理 9090 未起），因此本轮 AA 数据走 web.fetch 人工通道核对，
+  未回写生产数据。
+
+【口径】双源确认 = 厂商官方公告/模型卡/官方权重页 + AA 详情页收录；缺一记入待确认段。
+         每任务成本 = AA Cost per Intelligence Index task（USD），无报价记 --。
+
+--------------------------------------------------------
+A. 本轮双源确认、可供评估入库（3 个，均未在站内 54 条中）
+--------------------------------------------------------
+A1. Alibaba / Qwen4 Max
+    AA 指数 43｜每任务成本 $3.27（In $1.50 / Out $4.50 per 1M）｜上下文 984k
+    2.4T 总参 MoE、原生视觉、11-16 发布；闭源 API（权重未开放）。
+    官方公告（阿里巴巴集团）：https://www.alibabagroup.com/document-2060139246777270272
+    官方研究页（Qwen 官网，Release 2026/11/16）：https://qwen.ai/research
+    AA 收录：https://artificialanalysis.ai/models/qwen4-max
+    预留图标映射建议：qwen4-max → qwen.png（Alibaba 家族）
+
+A2. InclusionAI（蚂蚁集团百灵 Ling）/ Ling-3.2-air
+    AA 指数 23｜AA 无 API 报价（--）｜上下文 1M（原生 262,144，YaRN 扩至约 1M）
+    124B 总参 / 5.5B 激活，Hybrid-linear MoE，原生多模态（文/图/视频输入），MIT 开源权重，
+    2026-11-23 发布。
+    官方模型卡 / 权重（Hugging Face inclusionAI 组织）：https://huggingface.co/inclusionAI/Ling-3.2-air
+    官方文档站（蚂蚁百灵 Ling 家族）：https://developer.ant-ling.com/zh-CN/docs/models/ling/
+    AA 收录：https://artificialanalysis.ai/models/ling-3-2-air
+    预留图标映射建议：ling-3.2-air → inclusion-ai.png（沿用站内 ling-3-1-flash-1019 映射）
+
+A3. Thinking Machines Lab / Inkling 2 Mini
+    AA 指数 20｜每任务成本 $0.59（In $0.15 / Out $0.50 per 1M）｜上下文 1M
+    26.4B 总参 / 5.4B 激活，looped-transformer MoE，Apache 2.0 开源权重，2026-11-20 发布。
+    官方发布：https://thinkingmachines.ai/news/inkling-2-mini/
+    官方模型卡：https://thinkingmachines.ai/model-card/inkling-2-mini/
+    AA 收录：https://artificialanalysis.ai/models/inkling-2-mini
+    预留图标映射建议：inkling-2-mini → inclusion-ai.png（沿用站内 inkling 家族现有映射惯例）
+
+--------------------------------------------------------
+B. 上一轮（11-23）已双源确认、本轮 AA 仍在榜，待人工拍板入库（6 个）
+--------------------------------------------------------
+B1. OpenAI / GPT-6.2 Astra (Max)
+    AA 指数 62｜每任务成本 $4.00（In $8.00 / Out $40.00 per 1M）｜上下文 1M
+    官方来源（OpenAI 产品发布列表，沿用 11-23 验证）：
+      https://openai.com/zh-Hans-CN/news/product-releases/?display=list
+    AA 收录：https://artificialanalysis.ai/models/gpt-6-2-astra
+
+B2. OpenAI / GPT-6.2 Sol (Max)
+    AA 指数 57｜每任务成本 $1.01（In $2.00 / Out $10.00 per 1M）｜上下文 1M
+    官方来源：https://openai.com/zh-Hans-CN/news/product-releases/?display=list
+    AA 收录：https://artificialanalysis.ai/models/gpt-6-2-sol
+
+B3. Google / Gemini 4 Neon (Xhigh)
+    AA 指数 61（详情页口径；榜单卡片一度显示 62，存在口径差，入库前以详情页 61 为准复核）
+    每任务成本 $6.44（In $3.00 / Out $15.00 per 1M）｜上下文 1M，文/图/语音/视频输入
+    官方博客（沿用 11-23 验证）：
+      https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-4-neon/?type=AI
+    AA 收录：https://artificialanalysis.ai/models/gemini-4-neon
+
+B4. 中国移动九天 / JT-4.1 Flash 236B A21B
+    AA 指数 19｜AA 无报价｜上下文 262k
+    家族级官方公告：https://www.10086.cn/aboutus/news/groupnews/index_detail_55491.html
+    备注：变体（236B A21B）粒度需再核官方模型卡，公告目前只到 JT-4.1 家族。
+    AA 收录：https://artificialanalysis.ai/leaderboards/models （榜单行）
+
+B5. Upstage / Solar Pro 4
+    AA 指数 14｜每任务成本 $0.96｜上下文 512k
+    官方 PR（沿用 11-23 验证）：
+      https://www.prnewswire.com/news-releases/upstage-ai-unveils-solar-pro-4-scoring-42-on-artificial-analysis-index-to-rank-among-global-frontier-models-302856434.html
+    AA 收录：https://artificialanalysis.ai/leaderboards/models （榜单行）
+
+B6. Apodex / Apodex 1.1
+    AA 指数 14｜每任务成本 $0.76｜上下文 256k
+    官方博客：https://www.apodex.com/blog/apodex-1.1-scaling-agentic-intelligence-for-complex-work
+    官方 PR：https://www.prnewswire.com/news-releases/apodex-1-1-moves-ai-beyond-deep-research-to-verifiable-execution-302866271.html
+    AA 收录：https://artificialanalysis.ai/leaderboards/models （榜单行）
+
+--------------------------------------------------------
+C. AA 在榜、官方公告/模型卡未补齐，待确认（不入库）
+--------------------------------------------------------
+C1. 京东 JoyAI / JoyAI-VL-Preview：AA 指数 28，无报价，1M。厂商站 https://joyai-labs.jd.com/ ，
+    未见独立模型公告页，待补官方模型卡。
+C2. Agnes / Agnes 2.5 Pro Theta：AA 指数 24，$0.59→$0.57/任务，1M。
+    文档：https://wiki.agnes-ai.com/en/docs/agnes-25-pro （wiki 文档，待公告页交叉）。
+C3. IFM / K2 Horizon 系列小尺寸：32B 14、MoVA 36B A4B 14、7B 11、3.7B 8、0.9B 3，均无报价；
+    站内仅收 375B A23B 一条，小尺寸待官方模型卡后再评估。
+C4. SK Telecom（?）/ A.X-K2：AA 指数 9，262k。现有参考为第三方聚合页，非官方源：
+    https://www.maomu.com/models/sktelecom--axk2?entry=artificial-analysis%3Aa-x-k2
+C5. Liquid AI / LFM3-1.7B：AA 指数 6，$0.17/任务，262k；LFM3-VL-2B：AA 指数 2，$0.12/任务，128k。
+    待官方发布页/模型卡交叉。
+C6. Google / Gemma 4 E4B Reasoning：AA 指数 5，128k；待官方模型卡。
+C7. 榜单其余无 II 分数的存量/变体行（本轮仅登记，不评估入库）：
+    JT-35B-Flash；Qwen3.5 Omni Plus、Qwen3.5 122B A10B NR、Qwen3.5 2B NR、Qwen3.5 4B NR、
+    Qwen3.5 9B NR、Qwen3.5 397B A17B Reasoning、Qwen3 Omni 30B A3B Instruct、Qwen3 Next 80B A3B；
+    Nova 2.0 Omni Medium、Nova 2.0 Pro Preview Medium、Nova Micro；
+    Gemma 4 12B NR、Gemma 3 270M；Granite 4.2 3B、Granite 4.2 30B、Granite 4.0 Micro；
+    gpt-oss-20b Low；o3；Hermes 4 - Llama-3.1 70B NR；Nemotron 3 Nano 30B A3B NR；
+    Nemotron Nano 9B V2 NR；Phi-4 Multimodal；G9v3-3B；LingSante-3.1-flash；
+    Olmo 3 7B Think；HyperCLOVA X SEED Think (32B)；HyperNova 60B 2605 High（基于 gpt-oss-120b）。
+
+--------------------------------------------------------
+D. 站内存量模型分数/成本小幅刷新（本轮未改生产，待管道恢复后回填）
+--------------------------------------------------------
+| 模型 id | 站内快照 | AA 本轮 | 每任务成本 | 备注 |
+| kimi-k3-1-pro | 46 | 47 | $3.68 | +1 |
+| claude-haiku-5-5 | 36 | 37 | $0.41 | +1 |
+| gemini-4-argon | 50 | 51 | $9.95 | +1 |
+| deepseek-v4-1-flash-1017 | 33 | 32 | $0.60 | -1 |
+| qwen3-8-flash-next | 29 | 28 | $0.57 | -1 |
+待复核（本轮 AA 榜单未见同名有分行，可能改名/掉榜/未抓全）：gemini-3-8-flash（站内 31）、
+qwen3-8-max（站内 34）、granite-4-2-3b / 4-2-8b（站内 5）、inkling（站内 12）。
+
+--------------------------------------------------------
+E. 管道状态与阻塞
+--------------------------------------------------------
+- 今早管道运行：AA 抓取失败回退，models.json 仅 OpenRouter vendor 行、score 全空；
+  按硬约束未用 mock/旧快照覆盖生产。
+- 本机到 artificialanalysis.ai 当前不可稳定直连（curl 超时、Python Errno 60、代理未起）；
+  Python 管道 fetcher_aa.py 复用直连，重跑 run-all.sh 前需先恢复网络或为抓取补可用通道。
+- aa_models_full.json 仍为 11-07 快照，dims/单价回填会陈旧；待 AA 通道恢复后统一重跑。
+
+--------------------------------------------------------
+F. 图标处理记录（本轮已落地代码，未改榜单数据）
+--------------------------------------------------------
+- gen-ui-models.py 因 picked=0 未自动出缺图标清单；改为手动比对 seed-data 顶层 54 条 vs
+  MODEL_LOGO，确认 5 个已入库模型缺家族映射，已在 apps/web/src/components/model-logo.tsx 补齐：
+    claude-fable-5-2    → claude.png（Anthropic）
+    gemini-4-hydrogen  → gemini.png（Google）
+    muse-ember         → meta.svg（Meta / Muse 家族）
+    qwen3-8-flash-next → qwen.png（Alibaba）
+    gpt-oss-120b       → openai.png（OpenAI 家族）
+- LOGO_VERSION 3 → 4，强制绕开旧缓存。
+- grok-4-7 为已知无官方图标源例外，保留首字母方块兜底，不补映射。
+- A 段 3 个待入库模型的家族映射建议见各条目；入库时一并补入 MODEL_LOGO。
