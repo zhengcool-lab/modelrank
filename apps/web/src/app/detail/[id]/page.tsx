@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 export const runtime = "edge";
 
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import { getUIModel, UI_MODELS } from "@/lib/seed-data";
+import { legacyModelTarget } from "@/lib/model-redirects";
 import {
   getModelSpecs,
   getPriceMedian,
@@ -69,7 +70,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function DetailPage({ params }: Props) {
   const { id } = await params;
   const model = getUIModel(id);
-  if (!model) notFound();
+  if (!model) {
+    // AA 换 slug 后旧外链兜底：同模型换 id 的做 308 永久跳转，其余照旧 404
+    const target = legacyModelTarget(id);
+    if (target) permanentRedirect(`/detail/${target}`);
+    notFound();
+  }
 
   const rank = UI_MODELS.filter((m) => m.score > model.score).length + 1;
   const rankColor =

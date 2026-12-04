@@ -30,15 +30,36 @@ ck() { # ck <描述> <条件>
   fi
 }
 
+# 单页/单资源状态码：Cloudflare 边缘偶发慢响应会让单次 curl 返回 000，
+# 重试 2 次再判定，避免把网络抖动记成站点故障（2026-12-04 实测 xiaomi.png、/agent/figma 误报）。
+code_of() { # code_of <url>
+  local url="$1" code="" i
+  for i in 1 2 3; do
+    code=$(curl -s -o /dev/null -w "%{http_code}" -m 25 "$url" 2>/dev/null)
+    case "$code" in 200|301|302|307|308|404) break ;; esac
+    if [ "$i" -lt 3 ]; then sleep 2; fi
+  done
+  printf '%s' "$code"
+}
+
 echo "=== ModelRank 健康巡检 $(date '+%Y-%m-%d %H:%M:%S') ===" | tee "$OUT"
 echo "目标: $BASE" | tee -a "$OUT"
 echo "" | tee -a "$OUT"
 
 # ---- 1. 页面可达性 ----
 echo "--- 页面可达性 ---" | tee -a "$OUT"
-for path in "/" "/detail/gpt-6-astra" "/detail/gemini-4-carbon" "/news" "/compare" "/cost"; do
-  code=$(curl -s -o /dev/null -w "%{http_code}" -m 15 "$BASE$path" 2>/dev/null)
+for path in "/" "/detail/gpt-6-2-astra" "/detail/gemini-4-carbon" "/news" "/compare" "/cost"; do
+  code=$(code_of "$BASE$path")
   ck "GET $path → HTTP ${code}" "[ \"${code}\" = \"200\" ]"
+done
+
+# ---- 1.5 已退榜/更名模型的历史链接 301 到继任模型（避免旧外链 404） ----
+echo "--- 历史链接跳转 ---" | tee -a "$OUT"
+for pair in "gpt-6-astra:gpt-6-2-astra" "gpt-6-1-sol:gpt-6-2-sol" "step-5-preview:step-5" "nemotron-3-ultra:nemotron-3-ultra-550b-a55b" "nemotron-3-nano-4b:nvidia-nemotron-3-nano-4b"; do
+  old_id="${pair%%:*}"; new_id="${pair##*:}"
+  loc=$(curl -s -o /dev/null -w "%{http_code} %{redirect_url}" -m 15 "$BASE/detail/$old_id" 2>/dev/null)
+  code="${loc%% *}"; target="${loc#* }"
+  ck "GET /detail/$old_id → ${code} 至 ${target##*/}" "{ [ \"$code\" = \"308\" ] || [ \"$code\" = \"301\" ]; } && [ \"$target\" = \"$BASE/detail/$new_id\" ]"
 done
 
 # ---- 2. 关键资源（动态对齐 MODEL_LOGO/VENDOR_SLUG 映射，新增模型自动纳入巡检） ----
@@ -64,15 +85,15 @@ for s in slugs:
     print(s+'.'+ext.get(s,'svg'))
 " 2>/dev/null)
 for f in $PRODUCT_LOGO_LIST; do
-  code=$(curl -s -o /dev/null -w "%{http_code}" -m 15 "$BASE/product-logos/$f" 2>/dev/null)
+  code=$(code_of "$BASE/product-logos/$f")
   ck "GET /product-logos/$f → HTTP ${code}" "[ \"${code}\" = \"200\" ]"
 done
 for f in $VENDOR_LOGO_LIST; do
-  code=$(curl -s -o /dev/null -w "%{http_code}" -m 15 "$BASE/vendor-logos/$f" 2>/dev/null)
+  code=$(code_of "$BASE/vendor-logos/$f")
   ck "GET /vendor-logos/$f → HTTP ${code}" "[ \"${code}\" = \"200\" ]"
 done
 for res in "/sitemap.xml" "/robots.txt"; do
-  code=$(curl -s -o /dev/null -w "%{http_code}" -m 15 "$BASE$res" 2>/dev/null)
+  code=$(code_of "$BASE$res")
   ck "GET $res → HTTP ${code}" "[ \"${code}\" = \"200\" ]"
 done
 
@@ -95,7 +116,7 @@ ckf() { # ckf <描述> <文件> <pattern> [negate]
 }
 
 for id in claude-code cursor github-copilot codex devin trae windsurf kiro augment replit bolt v0 warp zed workbuddy coze notion chatgpt gemini manus claude figma framer uizard recraft lovable mastergo jsdesign; do
-  code=$(curl -s -o /dev/null -w "%{http_code}" -m 15 "$BASE/agent/$id" 2>/dev/null)
+  code=$(code_of "$BASE/agent/$id")
   ck "GET /agent/$id → HTTP ${code}" "[ \"${code}\" = \"200\" ]"
 done
 
@@ -105,7 +126,7 @@ for logo in windsurf kiro notion claude v0 zed codex; do
   ck "图标 /agent-logos/$logo.png → HTTP ${code}" "[ \"${code}\" = \"200\" ]"
 done
 
-code=$(curl -s -o /dev/null -w "%{http_code}" -m 15 "$BASE/agent/not-exist" 2>/dev/null)
+code=$(code_of "$BASE/agent/not-exist")
 ck "不存在的 agent 返回 404（实际 ${code}）" "[ \"${code}\" = \"404\" ]"
 
 curl -s -m 25 "$BASE/agents" 2>/dev/null | strip_html > "$AGENT_TMP/agents.txt"
