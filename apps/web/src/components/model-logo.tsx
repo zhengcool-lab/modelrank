@@ -75,7 +75,7 @@ const VENDOR_EXT: Record<string, "png" | "svg"> = {
 /**
  * 图标资源版本号：logo 文件替换 / 补齐后递增，强制客户端绕开旧的失败缓存。
  */
-const LOGO_VERSION = "4";
+const LOGO_VERSION = "5";
 
 /**
  * 模型 id → 产品 logo 家族文件名（public/product-logos/ 下）。
@@ -152,6 +152,28 @@ const MODEL_LOGO: Record<string, string> = {
   "k2-horizon-375b-a23b": "ifm.png",
   "gemma-4-31b": "gemini.png",
   "north-mini-code": "cohere.png",
+
+  // 2026-12-04 AA 改版后新入选模型的家族复用（图标文件均在 product-logos 下已存在）。
+  // JT-4.1 / Solar Pro 4 / Apodex 1.1 无可用品牌标，走首字母方块兜底，不做占位图。
+  "gemini-4-neon": "gemini.png",
+  "gpt-6-2-astra": "openai.png",
+  "gpt-6-2-sol": "openai.png",
+  "qwen4-max": "qwen.png",
+  "qwen4-35b-a3b": "qwen.png",
+  "glm-5-4": "glm.png",
+  "step-5": "step.png",
+  "tencent-hy4-flash": "hunyuan.png",
+  "ling-3-2-air": "inclusion-ai.png",
+  "inkling-2-mini": "inclusion-ai.png",
+  "k2-horizon-32b": "ifm.png",
+  "k2-horizon-mova-36b-a4b": "ifm.png",
+  "k2-horizon-7b": "ifm.png",
+  "k2-horizon-3-7b": "ifm.png",
+  "k2-horizon-0-9b": "ifm.png",
+  "nemotron-3-ultra-550b-a55b": "nvidia.svg",
+  "nvidia-nemotron-3-nano-4b": "nvidia.svg",
+  "gemma-4-e4b": "gemini.png",
+  "gemma-4-26b-a4b": "gemini.png",
 };
 
 /**

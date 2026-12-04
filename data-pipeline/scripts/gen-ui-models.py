@@ -34,6 +34,7 @@ VENDOR_CREATOR = {
     "Meta": "meta", "Reflection": "reflection", "Nanbeige": "nanbeige",
     "Xiaomi": "xiaomi", "LG AI Research": "lg", "IBM": "ibm",
     "Institute of Foundation Models": "ifm",
+    "China Mobile": "china-mobile", "Upstage": "upstage", "Apodex": "apodex",
 }
 # AA 评测子项（真实数据）：pct = 0-1 概率转百分比，pts = 原始分
 BENCH_SPECS = [
@@ -58,6 +59,8 @@ MAJOR_VENDORS = {
     "Meta", "Reflection", "Nanbeige",
     # 2026-11 扩白名单：小米 MiMo、LG K-EXAONE、IBM Granite、IFM K2 Horizon（均开源权重、AA 有指数分）
     "Xiaomi", "LG AI Research", "IBM", "Institute of Foundation Models",
+    # 2026-12-04：用户拍板入库的三家非主流厂商，AA 有真实指数分，需留在 UI_MODELS
+    "China Mobile", "Upstage", "Apodex",
 }
 # 开源权重模型（名字规则判断；优先用 AA enrich 的 isOpenWeights，这里是回退）
 OPEN_PATTERNS = ["gpt-oss", "Qwen3.8 27B", "Qwen3.5 Omni Plus", "Llama", "Phi",

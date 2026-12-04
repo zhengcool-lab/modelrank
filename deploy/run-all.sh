@@ -30,6 +30,14 @@ trap 'rmdir "$LOCK_DIR" 2>/dev/null || true' EXIT
 
 log "=== ModelRank 自动化任务开始 ==="
 
+# ---- 0. AA 走本地代理（直连 68s 且常超时，代理 1.4s；未起代理则直连） ----
+if nc -z 127.0.0.1 9090 >/dev/null 2>&1; then
+  export MODELRANK_AA_PROXY="http://127.0.0.1:9090"
+  log "0/5 检测到本地代理 127.0.0.1:9090，AA 抓取走代理"
+else
+  log "0/5 未检测到本地代理，AA 直连（可能较慢）"
+fi
+
 # ---- 1. 数据管道（AA 模型/成本 + 新闻） ----
 cd "$REPO/data-pipeline"
 log "1/5 运行数据管道 ..."

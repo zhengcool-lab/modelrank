@@ -26,6 +26,10 @@ export const OFFICIAL_SITES: Record<string, string> = {
   // LG AI Research 与 IFM（K2 Horizon）未找到可验证的独立官网，故不收录，前端显示「暂无数据」。
   Xiaomi: "https://mimo.xiaomi.com",
   IBM: "https://www.ibm.com/granite",
+  // 2026-12-04 增补：三家已入库厂商官网（curl 验证 upstage.ai / apodex.com / 10086.cn 均 200）。
+  Upstage: "https://upstage.ai",
+  Apodex: "https://apodex.com",
+  "China Mobile": "https://www.10086.cn",
 };
 
 /** 从 URL 提取裸域名用于展示（去掉 https:// 与路径）。 */

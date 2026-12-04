@@ -27,6 +27,7 @@ from __future__ import annotations
 
 import gzip
 import hashlib
+import html
 import json
 import logging
 import re
@@ -49,6 +50,7 @@ DETAIL_VENDORS = {
     "Thinking Machines", "Inclusion AI",
     "Meta", "Reflection", "Nanbeige",
     "Xiaomi", "LG AI Research", "IBM", "Institute of Foundation Models",
+    "China Mobile", "Upstage", "Apodex",
 }
 
 # AA capability 五维字段（0-100 指数分）。前端展示顺序即此列表。
@@ -59,6 +61,56 @@ CAP_DIMS = [
     "engineering",
     "economics",
 ]
+
+# AA 主站在国内直连极慢且不稳定（2026-12-04 实测榜单页直连 68s、走本地代理 1.4s，
+# 直连还会整段超时）。统一走可配置代理：MODELRANK_AA_PROXY 优先，其次标准 https_proxy。
+PROXY_ENV = ("MODELRANK_AA_PROXY", "HTTPS_PROXY", "https_proxy", "HTTP_PROXY", "http_proxy")
+
+
+def _proxy_url() -> str | None:
+    import os
+
+    for k in PROXY_ENV:
+        v = (os.environ.get(k) or "").strip()
+        if v:
+            return v
+    return None
+
+
+def _get(url: str, *, timeout: int = 180, tries: int = 3, backoff: float = 2.0) -> bytes:
+    """AA 专用 HTTP GET：带代理、gzip 传输压缩与退避重试，返回解压后的字节。
+
+    gzip 让榜单页从 1.5MB 降到 155KB，是慢链路上最有效的加速方式；
+    仅在响应头声明 Content-Encoding: gzip 时解压，避免误伤加密数据文件。
+    """
+    import time
+    import urllib.request
+
+    proxy = _proxy_url()
+    opener = (
+        urllib.request.build_opener(
+            urllib.request.ProxyHandler({"http": proxy, "https": proxy})
+        )
+        if proxy
+        else urllib.request.build_opener()
+    )
+    last: Exception | None = None
+    for i in range(tries):
+        try:
+            req = urllib.request.Request(
+                url, headers={"User-Agent": "Mozilla/5.0", "Accept-Encoding": "gzip"}
+            )
+            with opener.open(req, timeout=timeout) as resp:
+                raw = resp.read()
+                if (resp.headers.get("Content-Encoding") or "").lower() == "gzip":
+                    raw = gzip.decompress(raw)
+                return raw
+        except Exception as e:  # noqa: BLE001 - 网络异常统一重试，最后一次抛出
+            last = e
+            log.warning("AA fetch %s 失败（%d/%d）：%s", url[-40:], i + 1, tries, e)
+            if i + 1 < tries:
+                time.sleep(backoff * (i + 1))
+    raise last if last is not None else RuntimeError("unknown fetch failure")
 
 
 def _fetch_capability_index() -> dict[str, dict[str, Any]]:
@@ -78,19 +130,8 @@ def _fetch_capability_index() -> dict[str, dict[str, Any]]:
         import urllib.request
 
         def _read(url: str, timeout: int, tries: int = 3) -> bytes:
-            """带退避重试的整页/整文件读取；失败到最后一轮才抛出。"""
-            last: Exception | None = None
-            for i in range(tries):
-                try:
-                    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
-                    with urllib.request.urlopen(req, timeout=timeout) as resp:
-                        return resp.read()
-                except Exception as e:  # noqa: BLE001 - 网络异常统一重试
-                    last = e
-                    if i + 1 < tries:
-                        log.warning("AA capability: %s 失败（%s），第 %d 次重试", url[-36:], e, i + 2)
-                        time.sleep(2 * (i + 1))
-            raise last if last is not None else RuntimeError("unknown fetch failure")
+            """统一委托给 _get（代理 + gzip + 退避重试）。"""
+            return _get(url, timeout=timeout, tries=tries, backoff=2.0)
 
         # 1) 抓任意模型详情页（页面级 manifest 全局存在；用 gemini-4-carbon 兜底）
         #    实测详情页 1.5-3.7MB、15-20s，原 40s 超时在网络抖动时会被误判为失败。
@@ -189,31 +230,43 @@ DETAIL_VENDORS = {
     "Thinking Machines", "Inclusion AI",
     "Meta", "Reflection", "Nanbeige",
     "Xiaomi", "LG AI Research", "IBM", "Institute of Foundation Models",
+    "China Mobile", "Upstage", "Apodex",
 }
 
 
 def _parse_leaderboard(text: str) -> list[dict[str, Any]]:
-    """从 SSR HTML 表格提取 {name, slug, context, ii, cost, median, latency} 行。"""
+    """从 SSR HTML 表格提取 {name, slug, context, ii, cost, latency} 行。
+
+    2026-12-04 AA 改版后的列序（表头 <thead> 实测）：
+      Model | Artificial Analysis Intelligence Index | Cost per Task USD |
+      Time per Task (Minutes) | First Answer Token (s) | Context Window | Further Analysis
+    模型名单元格外层 div 的 class 顺序变为 `border-l-4 pl-2 font-semibold`，
+    内部含 <img alt="厂商">、基座名、可选 <span class="...text-neutral-500">变体</span>
+    与 chevron svg；变体（Max/High 等）不进基座名，避免 slug 被拆散。
+    latency 列语义已从「中位延迟」改为「首字时间」，与前端「中位延迟」标签不一致，
+    故此处不采信该列（留 null，前端显示暂无），待口径确认后再回填。
+    """
     rows = re.findall(r"<tr[^>]*>(.*?)</tr>", text, re.S)
     out: list[dict[str, Any]] = []
     for r in rows:
-        m = re.search(
-            r'<div class="font-semibold border-l-4 pl-2"[^>]*>([^<]+)</div>', r
-        )
+        m = re.search(r'<div class="[^"]*border-l-4[^"]*"[^>]*>(.*?)</div>', r, re.S)
         if not m:
             continue
-        name = m.group(1).strip()
-        slug_m = re.search(r'href="/models/([a-z0-9-]+)"', r)
-        vals = re.findall(r'<div class="text-center">([^<]*)</div>', r)
-        # 列序（由表头确定）：Model | Context | Creator | II | Cost/Task | Median | Latency | Total
-        if len(vals) < 4:
+        cell = m.group(1)
+        # 先摘掉变体标签与 svg，再剥标签取纯文本，避免 "GPT-6.2 Astra Max" 这类脏名字
+        body = re.sub(r"<span[^>]*text-neutral-500[^>]*>.*?</span>", "", cell, flags=re.S)
+        body = re.sub(r"<svg.*?</svg>", "", body, flags=re.S)
+        name = html.unescape(re.sub(r"<[^>]+>", "", body)).replace("<!-- -->", "")
+        name = re.sub(r"\s+", " ", name).strip()
+        if not name:
             continue
-        ctx = vals[0]
-        ii_raw = vals[1]
-        cost = vals[2]
-        latency = vals[5] if len(vals) > 5 else "--"
+        slug_m = re.search(r'href="/models/([a-z0-9.-]+)"', r)
+        vals = re.findall(r'<div class="text-center[^"]*">([^<]*)</div>', r)
+        if len(vals) < 5:
+            continue
+        ii_raw, cost, ctx = vals[0], vals[1], vals[4]
         try:
-            ii = float(ii_raw) if ii_raw != "--" else None
+            ii = float(ii_raw) if ii_raw not in ("--", "") else None
         except ValueError:
             ii = None
         out.append(
@@ -223,7 +276,7 @@ def _parse_leaderboard(text: str) -> list[dict[str, Any]]:
                 "context": ctx,
                 "intelligence_index": ii,
                 "cost_per_task_usd": cost,
-                "latency_s": latency,
+                "latency_s": None,  # 改版后该列语义为「首字时间」，暂不回填（口径待定）
                 "source_url": URL,
             }
         )
@@ -232,14 +285,10 @@ def _parse_leaderboard(text: str) -> list[dict[str, Any]]:
 
 def _fetch_detail(slug: str) -> dict[str, Any]:
     """抓单个模型详情页，提取真实 token 单价。失败返回空 dict（不致命）。"""
-    import urllib.request
-
     try:
-        req = urllib.request.Request(
-            DETAIL_BASE + slug, headers={"User-Agent": "Mozilla/5.0"}
+        text = _get(DETAIL_BASE + slug, timeout=60, tries=2, backoff=1.0).decode(
+            "utf-8", errors="ignore"
         )
-        with urllib.request.urlopen(req, timeout=30) as resp:
-            text = resp.read().decode("utf-8", errors="ignore")
     except Exception as e:  # noqa: BLE001
         log.debug("AA detail fetch failed for %s: %s", slug, e)
         return {}
@@ -312,6 +361,11 @@ def _vendor_of(name: str) -> str:
         ("LG AI Research", ["exaone"]),
         ("IBM", ["granite"]),
         ("Institute of Foundation Models", ["horizon"]),
+        # 2026-12-04 增补：已入库的三个非主流厂商（用户拍板收录），名字同样不带厂商名。
+        # 不加会把它们判成 Other 而从 UI_MODELS 里整条丢掉。
+        ("China Mobile", ["jt-", "jiutian", "jiutian-"]),
+        ("Upstage", ["solar"]),
+        ("Apodex", ["apodex"]),
     ]:
         if any(k in n for k in keys):
             return v
@@ -333,11 +387,8 @@ def _ctx_to_int(ctx: str) -> int | None:
 
 def fetch() -> dict[str, Any]:
     try:
-        import urllib.request
-
-        req = urllib.request.Request(URL, headers={"User-Agent": "Mozilla/5.0"})
-        with urllib.request.urlopen(req, timeout=40) as resp:
-            text = resp.read().decode("utf-8", errors="ignore")
+        # 榜单页 1.5MB，直连极慢；_get 统一走代理 + gzip（155KB）+ 重试
+        text = _get(URL, timeout=180, tries=3).decode("utf-8", errors="ignore")
         rows = _parse_leaderboard(text)
         if not rows:
             raise RuntimeError("no parseable model rows in leaderboard HTML")
