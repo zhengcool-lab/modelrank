@@ -1,0 +1,92 @@
+========================================================
+ModelRank 新模型发现报告　　生成时间：2026-11-30（CST）
+========================================================
+
+【对比基线说明】
+data-pipeline/out/ 为本地管道产物、不入库，vm 克隆副本中缺失；本次以两条基线比对：
+  A. AA 智能指数榜单（web.fetch 通道，artificialanalysis.ai 直连超时不可用）
+  B. 库内基线 apps/web/src/lib/seed-data.ts 的 UI_MODELS（提交基线 54 条 → 本次写入后 60 条）
+
+【已入库：本轮拍板的 6 个双源确认模型（UI 模型 54 → 60）】
+字段口径：综合分只搬 AA 智能指数，不二次加权；tier S≥50 / A≥40 / B≥25 / C 其余；
+priceLevel high（每任务成本≥$5）/ mid（≥$1）/ low（其余或无报价）。
+缺评测维度时省略对应字段，前端诚实显示「暂无该项评测」，不编造。
+
+1. OpenAI / GPT-6.2 Astra　id: gpt-6-2-astra
+   AA: II 62（S），$4.00/任务（In $8.00 / Out $40.00 per 1M），上下文 1M，2026-11-17，推理模型，入[文本,图像] 出[文本]
+   AA 详情: https://artificialanalysis.ai/models/gpt-6-2-astra
+   官方: OpenAI 产品发布列表 https://openai.com/zh-Hans-CN/news/product-releases/?display=list
+   图标: 复用 openai.png（OpenAI 家族）
+
+2. Google / Gemini 4 Neon　id: gemini-4-neon
+   AA: II 61（S），$6.44/任务（In $3.00 / Out $15.00 per 1M），上下文 1M，2026-11-18，推理模型，入[文本,图像,语音,视频] 出[文本]
+   注: 榜单卡片一度显 62，入库取详情页口径 61（2026-12-04 复跑榜单卡片已统一为 62）。
+   AA 详情: https://artificialanalysis.ai/models/gemini-4-neon
+   官方博客: https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-4-neon/?type=AI
+   图标: 复用 gemini.png（Google 家族）
+
+3. OpenAI / GPT-6.2 Sol　id: gpt-6-2-sol
+   AA: II 57（S），$1.01/任务（In $2.00 / Out $10.00 per 1M），上下文 1M，2026-11-17，推理模型，入[文本,图像] 出[文本]
+   AA 详情: https://artificialanalysis.ai/models/gpt-6-2-sol
+   官方: OpenAI 产品发布列表 https://openai.com/zh-Hans-CN/news/product-releases/?display=list
+   图标: 复用 openai.png（OpenAI 家族）
+
+4. China Mobile / JT-4.1 Flash 236B A21B　id: jt-4-1-flash-236b-a21b
+   AA: II 19（C），报价缺失（priceEstimated=true，low），上下文 262K，2026-11-11，推理模型，入[文本] 出[文本]，参数 236B（激活 21B）
+   AA 详情: https://artificialanalysis.ai/models/jt-4-1-flash-236b-a21b
+   家族公告: https://www.10086.cn/aboutus/news/groupnews/index_detail_55491.html
+   官网: 仅有企业新闻公告页，无可验证产品主页，未收录 official-sites（前端「暂无数据」）
+   图标: 无现成官方图标资源，首字母方块兜底（同 grok-4-7 先例，不造图）
+
+5. Upstage / Solar Pro 4　id: solar-pro-4
+   AA: II 14（C），$0.96/任务（In $0.30 / Out $1.20 per 1M），上下文 512K，2026-08-06，推理模型，知识截止 2026-02-28，入[文本] 出[文本]
+   注: 厂商 PR 标题自称 42 分为旧/自测口径，站内以 AA II 14 为准。
+   AA 详情: https://artificialanalysis.ai/models/solar-pro-4
+   官方 PR: https://www.prnewswire.com/news-releases/upstage-ai-unveils-solar-pro-4-scoring-42-on-artificial-analysis-index-to-rank-among-global-frontier-models-302856434.html
+   官网: https://upstage.ai （直连 200，已写入 official-sites）
+   图标: 无现成官方图标资源，首字母方块兜底
+
+6. Apodex / Apodex 1.1　id: apodex-1-1
+   AA: II 14（C），$0.76/任务（In $0.30 / Out $3.00 per 1M），上下文 256K，2026-08-30，推理模型，入[文本,图像] 出[文本]
+   AA 详情: https://artificialanalysis.ai/models/apodex-1-1
+   官方博客: https://www.apodex.com/blog/apodex-1.1-scaling-agentic-intelligence-for-complex-work
+   官方 PR: https://www.prnewswire.com/news-releases/apodex-1-1-moves-ai-beyond-deep-research-to-verifiable-execution-302866271.html
+   官网: https://apodex.com （直连 200，已写入 official-sites）
+   图标: 无现成官方图标资源，首字母方块兜底
+
+【本轮新发现：双源确认，按规则仅记录待评估，未改生产数据】
+- Baidu / ERNIE 5.5 Flash Preview
+  AA: II 31，$1.14/任务，上下文 1M（榜单行，详情页 slug 未定位到）
+  官方模型卡: https://huggingface.co/baidu/ERNIE-5.5-Flash-Preview （Baidu 官方 HF 组织；280B 总参 / 14B 激活，MoE，Apache 2.0，文本入文本出，思维链默认开启）
+  官方博客（robots 禁自动抓取，仅供人工查阅）: https://ernie.baidu.com/release/ernie-5-5-flash-preview/
+  状态: 双源齐备，待下一轮管道回填后评估入库；厂商映射建议 Baidu/ERNIE，图标待补官方源。
+
+【沿待评估清单（11-29 双源确认，本轮仍未入库）】
+- Alibaba / Qwen4 Max：II 43，$3.27/任务（In $1.50 / Out $4.50），984k
+  AA: https://artificialanalysis.ai/models/qwen4-max ；公告: https://www.alibabagroup.com/document-2060139246777270272 ；研究页: https://qwen.ai/research ；预留图标 qwen4-max→qwen.png
+- Inclusion AI / Ling-3.2-air：II 23，无报价，1M，124B/5.5B，MIT 开源
+  AA: https://artificialanalysis.ai/models/ling-3-2-air ；HF: https://huggingface.co/inclusionAI/Ling-3.2-air ；文档: https://developer.ant-ling.com/zh-CN/docs/models/ling/ ；预留图标 → inclusion-ai.png
+- Thinking Machines / Inkling 2 Mini：II 20，$0.59（In $0.15 / Out $0.50），1M，26.4B/5.4B，Apache 2.0
+  AA: https://artificialanalysis.ai/models/inkling-2-mini ；官方: https://thinkingmachines.ai/news/inkling-2-mini/ ；模型卡: https://thinkingmachines.ai/model-card/inkling-2-mini/ ；预留图标 → inclusion-ai.png
+
+【待确认：官方源不足或第三方聚合，不入库】
+- Quasar 1.2 358B（AA II 23，$0.13，1M，标注 Based on GLM-5.3）：未检索到独立厂商官方公告，疑为托管/改名变体，待核来源。
+- JoyAI-VL-Preview（JD，II 28）：https://joyai-labs.jd.com/ ，模型卡与变体粒度待核。
+- Agnes 2.5 Pro Theta / Beta（II 24 行）：https://wiki.agnes-ai.com/en/docs/agnes-25-pro ，待核。
+- IFM K2 Horizon 小尺寸系列、A.X-K2（第三方聚合 maomu.com，非官方）、LFM2.5-2.6B / LFM2.5-8B-A1B、LFM3 系列、Gemma 4 E4B/E2B Reasoning、Nanbeige4.1-3B、MiniCPM5-1B 等：榜单无 II 分数或仅长尾变体，官方源待补。
+
+【站内分数/成本待管道回填（本轮未改生产，等 out/ 快照重跑）】
+- kimi-k3-1-pro 46→47，$3.68；claude-haiku-5-5 36→37，$0.41；gemini-4-argon 50→51，$9.95；
+  deepseek-v4-1-flash-1017 33→32，$0.60；qwen3-8-flash-next 29→28，$0.57。
+（2026-12-04 管道恢复后已由每日更新统一回填，以当次 AA 榜单为准。）
+
+【图标映射核对】
+- 本轮补回上一轮本地未推送的 5 条存量家族映射：claude-fable-5-2→claude.png、gemini-4-hydrogen→gemini.png、muse-ember→meta.svg、qwen3-8-flash-next→qwen.png、gpt-oss-120b→openai.png。
+- 本轮 3 条家族复用：gpt-6-2-astra→openai.png、gpt-6-2-sol→openai.png、gemini-4-neon→gemini.png。
+- 未映射（首字母方块兜底）：jt-4-1-flash-236b-a21b、solar-pro-4、apodex-1-1；grok-4-7 为已知无图标源例外。
+- LOGO_VERSION 3→4，强制客户端绕开旧失败缓存。
+
+【落库路径说明（2026-12-04 补记）】
+本文件最初写在云主机的克隆仓库（提交 7d56e1a，未推送）；2026-12-04 每日更新在 Mac
+仓库按 AA 真实榜单重跑管道后，上述 6 个模型已由 gen-ui-models 正常生成入册（UI_MODELS 65 条），
+本日志随之补入 Mac 仓库留档。6 个模型的 id 与 AA 分数沿用 AA 当日榜单口径。
