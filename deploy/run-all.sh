@@ -19,7 +19,14 @@ mkdir -p "$LOG_DIR"
 LOG="$LOG_DIR/audit-$(date +%Y-%m-%d).log"
 SKIP_GIT="${1:-}"
 
+# launchd/定时任务下 PATH 只有 /usr/bin:/bin:...，bare node/pnpm 会 command not found
+source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/env.sh"
+
 log() { echo "[$(date '+%F %T')] $*" | tee -a "$LOG"; }
+
+for bin in node pnpm; do
+  command -v "$bin" >/dev/null 2>&1 || { log "❌ 找不到 $bin（PATH=$PATH），中止"; exit 1; }
+done
 
 # ---- 互斥锁（macOS 无 flock，用 mkdir 原子锁 + trap 清理） ----
 if ! mkdir "$LOCK_DIR" 2>/dev/null; then
@@ -104,10 +111,10 @@ else
   git add -A >>"$LOG" 2>&1
   if ! git diff --cached --quiet; then
     git commit -m "chore: 每日数据更新 $(date '+%Y-%m-%d')" >>"$LOG" 2>&1 || true
-    if git -c http.proxy=http://127.0.0.1:9090 -c https.proxy=http://127.0.0.1:9090 push origin main >>"$LOG" 2>&1; then
-      log "✅ git push 成功（经代理）"
+    if git push origin main >>"$LOG" 2>&1; then
+      log "✅ git push 成功（origin 走 SSH）"
     else
-      log "⚠️ git push 失败（代理 127.0.0.1:9090 可能未开），已本地 commit，待代理可用后补推"
+      log "⚠️ git push 失败，已本地 commit，待凭据/网络恢复后补推"
     fi
   else
     log "git 无改动"

@@ -75,7 +75,7 @@ const VENDOR_EXT: Record<string, "png" | "svg"> = {
 /**
  * 图标资源版本号：logo 文件替换 / 补齐后递增，强制客户端绕开旧的失败缓存。
  */
-const LOGO_VERSION = "5";
+const LOGO_VERSION = "6";
 
 /**
  * 模型 id → 产品 logo 家族文件名（public/product-logos/ 下）。
@@ -116,6 +116,7 @@ const MODEL_LOGO: Record<string, string> = {
   "glm-5-3": "glm.png",
   "glm-5-3-flash": "glm.png",
   "minimax-m3-1-flash": "minimax.png",
+  "minimax-m4": "minimax.png",
   "minimax-m3": "minimax.png",
   "step-5-preview": "step.png",
   "tencent-hy4": "hunyuan.png",

@@ -8,6 +8,10 @@ ROOT="/Users/zhengyingbo/development/ModelRank"
 LOG_DIR="$ROOT/deploy"
 mkdir -p "$LOG_DIR"
 
+# launchd 下 PATH 只有 /usr/bin:/bin:...，必须在任何 node/pnpm 调用前补齐
+source "$ROOT/deploy/env.sh"
+export PATH
+
 log() { echo "[$(date '+%Y-%m-%d %H:%M:%S')] $*"; }
 
 log "=== 开始每日新闻更新 ==="
