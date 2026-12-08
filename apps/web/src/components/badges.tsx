@@ -78,8 +78,47 @@ export function OpenTag({ openSource }: { openSource: boolean }) {
   );
 }
 
-/** 数据来源 tag */
-export function SourceTag({ source }: { source: ModelSource }) {
+/**
+ * 「新发布」徽章：30 天内发布的新模型，榜单与详情页共用。
+ * 实底橙 + 白字，是在一排灰/蓝 tag 里唯一的高饱和色块，扫榜时能一眼定位；
+ * 底色用 color-mix 压深一档保证白字对比度（#ff6b35 直铺白字仅 ~3:1，不达 4.5:1）。
+ * 文案：榜单里用 NEW（短，17 个徽章同时出现也不吵）；详情页用完整中文说明。
+ */
+export function NewBadge({
+  days,
+  variant = "sm",
+}: {
+  days?: number | null;
+  variant?: "sm" | "lg";
+}) {
+  const lg = variant === "lg";
+  const age = days === null || days === undefined ? "" : days <= 0 ? "今天" : `${days} 天前`;
+  return (
+    <span
+      aria-label={age ? `新发布，${age}发布` : "30 天内新发布"}
+      title={age ? `30 天内新发布（${age}发布）` : "30 天内新发布"}
+      style={{
+        display: "inline-flex",
+        alignItems: "center",
+        gap: 4,
+        flex: "none",
+        background: "color-mix(in srgb, var(--mr-orange) 76%, #000)",
+        color: "#fff",
+        fontSize: lg ? 12 : 11,
+        fontWeight: 700,
+        letterSpacing: lg ? 0 : "0.04em",
+        lineHeight: 1.5,
+        padding: lg ? "2px 10px" : "1px 7px",
+        borderRadius: "var(--mr-pill)",
+        whiteSpace: "nowrap",
+      }}
+    >
+      {lg ? `新发布 · ${age}` : "NEW"}
+    </span>
+  );
+}
+
+/** 数据来源 tag */export function SourceTag({ source }: { source: ModelSource }) {
   const map = {
     official: { label: "官方", color: "var(--mr-primary)", bg: "var(--mr-primary-bg)" },
     thirdparty: { label: "第三方", color: "var(--mr-text-3)", bg: "var(--mr-card-2)" },

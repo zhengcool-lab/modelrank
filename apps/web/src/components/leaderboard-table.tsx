@@ -13,9 +13,11 @@ import {
 } from "@tanstack/react-table";
 import type { UIModelRecord } from "@/lib/types";
 import { OFFICIAL_SITES, displayDomain } from "@/lib/official-sites";
+import { daysSinceRelease, isNewRelease } from "@/lib/freshness";
 import { useCompare } from "@/context/compare";
 import {
   DeltaText,
+  NewBadge,
   OpenTag,
   RankBadge,
   SourceTag,
@@ -182,6 +184,9 @@ export function LeaderboardTable({ models }: { models: UIModelRecord[] }) {
                     </Link>
                   </span>
                   <OpenTag openSource={m.openSource} />
+                  {isNewRelease(m.releaseDate) && (
+                    <NewBadge days={daysSinceRelease(m.releaseDate)} />
+                  )}
                 </div>
                 <div style={{ fontSize: 12, color: "var(--mr-text-3)", marginTop: 4 }}>
                   {m.vendor} ·{" "}

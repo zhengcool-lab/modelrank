@@ -3,9 +3,11 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { UI_MODELS } from "@/lib/seed-data";
+import { daysSinceRelease, isNewRelease } from "@/lib/freshness";
 import { NavHeader } from "@/components/nav-header";
 import { Footer } from "@/components/footer";
 import { ProductLogo } from "@/components/model-logo";
+import { NewBadge } from "@/components/badges";
 import { PageHeader } from "@/components/page-header";
 
 const PAGE_SIZE = 10;
@@ -379,10 +381,11 @@ export default function LibraryPage() {
               <div style={{ width: 320, flex: "none", display: "flex", alignItems: "center", gap: 10 }}>
                 <ProductLogo modelId={m.id} modelName={m.name} size={32} radius={8} />
                 <div>
-                  <div style={{ fontSize: 14, fontWeight: 600, color: "var(--mr-text)" }}>
+                  <div style={{ fontSize: 14, fontWeight: 600, color: "var(--mr-text)", display: "flex", alignItems: "center", gap: 6 }}>
                     <Link href={`/detail/${m.id}`} style={{ color: "var(--mr-text)", textDecoration: "none" }}>
                       {m.name}
                     </Link>
+                    {isNewRelease(m.releaseDate) && <NewBadge days={daysSinceRelease(m.releaseDate)} />}
                   </div>
                   <div style={{ fontSize: 12, color: "var(--mr-text-3)", fontWeight: 400 }}>
                     {m.vendor} · {m.openSource ? "开源" : "闭源"}
@@ -454,6 +457,7 @@ export default function LibraryPage() {
                   <Link href={`/detail/${m.id}`} style={{ color: "var(--mr-text)", textDecoration: "none", fontSize: 14, fontWeight: 600 }}>
                     {m.name}
                   </Link>
+                  {isNewRelease(m.releaseDate) && <NewBadge days={daysSinceRelease(m.releaseDate)} />}
                   <div style={{ fontSize: 12, color: "var(--mr-text-3)" }}>
                     {m.vendor} · {m.openSource ? "开源" : "闭源"}
                   </div>

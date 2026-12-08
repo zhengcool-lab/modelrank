@@ -223,6 +223,25 @@ print(len(re.findall(r'^    id: \"',m.group(0),re.M)) if m else 0)
   ck "priceLevel 存在 high 级（实际 ${hi} 个，非 0 说明价格分级真实）" "[ \"${hi}\" -gt 0 ]"
   mock_n=$(grep -c 'priceEstimated: true' "$SEED" 2>/dev/null); mock_n="${mock_n:-0}"
   ck "priceEstimated=true 标注 ≤ 模型数（实际 ${mock_n}，属诚实占位标注，非错误）" "[ \"${mock_n}\" -le 40 ]"
+  # 新发布标记：seed 里必须有 30 天内发布的模型，且线上首页真的渲染出 NEW 徽章
+  newn=$(python3 -c "
+import re,datetime
+t=open('$SEED',encoding='utf-8').read()
+m=re.search(r'export const UI_MODELS.*?\n\];',t,re.S)
+if not m:
+    print(0); raise SystemExit
+blocks=re.split(r'\n  \{\n', m.group(0))[1:]
+asof=max(re.findall(r'priceUpdatedAt: \"(\d{4}-\d{2}-\d{2})\"', m.group(0)))
+d0=datetime.date.fromisoformat(asof)
+c=0
+for b in blocks:
+    r=re.search(r'releaseDate: \"(\d{4}-\d{2}-\d{2})\"', b)
+    if r and (d0-datetime.date.fromisoformat(r.group(1))).days<=30: c+=1
+print(c)
+" 2>/dev/null); newn="${newn:-0}"
+  ck "seed 内 30 天内新发布模型 ≥ 1（实际 ${newn} 个）" "[ \"${newn}\" -ge 1 ]"
+  live_new=$(curl -s -m 25 "$BASE/" 2>/dev/null | grep -o '>NEW<' | wc -l | tr -d ' ')
+  ck "线上首页渲染 NEW 徽章（实际 ${live_new:-0} 个，桌面表+移动卡各一份）" "[ \"${live_new:-0}\" -ge 1 ]"
 else
   ck "seed-data.ts 存在" "false"
 fi

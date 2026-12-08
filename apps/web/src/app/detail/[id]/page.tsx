@@ -5,6 +5,7 @@ import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
 import { getUIModel, UI_MODELS } from "@/lib/seed-data";
 import { legacyModelTarget } from "@/lib/model-redirects";
+import { daysSinceRelease, isNewRelease } from "@/lib/freshness";
 import {
   getModelSpecs,
   getPriceMedian,
@@ -16,7 +17,7 @@ import { Footer } from "@/components/footer";
 import { CollapsibleCard } from "@/components/collapsible-card";
 import { DetailCharts } from "@/components/detail-charts";
 import { SameVendorModels } from "@/components/lead-form";
-import { DeltaText, OpenTag, TierBadge } from "@/components/badges";
+import { DeltaText, NewBadge, OpenTag, TierBadge } from "@/components/badges";
 import { ProductLogo, VendorLogo } from "@/components/model-logo";
 import type { UIModelRecord } from "@/lib/types";
 
@@ -128,6 +129,9 @@ export default async function DetailPage({ params }: Props) {
               >
                 能力档 {model.tier}
               </span>
+              {isNewRelease(model.releaseDate) && (
+                <NewBadge variant="lg" days={daysSinceRelease(model.releaseDate)} />
+              )}
             </div>
             <div style={{ fontSize: 13, color: "var(--mr-text-2)", marginTop: 4 }}>
               {model.vendor} · {model.blurb} · 更新于 {model.updatedAt}

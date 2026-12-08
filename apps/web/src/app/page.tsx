@@ -5,6 +5,7 @@ import { NavHeader } from "@/components/nav-header";
 import { Footer } from "@/components/footer";
 import { CompareBar } from "@/components/compare-bar";
 import { TierFilteredBoard } from "@/components/tier-filtered-board";
+import { NEW_MODEL_COUNT, NEW_WINDOW_DAYS } from "@/lib/freshness";
 import { PageHeader } from "@/components/page-header";
 
 export default function Home() {
@@ -22,7 +23,8 @@ export default function Home() {
         title="大模型能力排行榜"
         subtitle={
           <>
-            评分来源：Artificial Analysis 智能指数（第三方公开评测 0–100）· 更新于 {lastUpdated} · 已收录 {total} 个模型 · 口径见
+            评分来源：Artificial Analysis 智能指数（第三方公开评测 0–100）· 更新于 {lastUpdated} · 已收录 {total} 个模型
+            {NEW_MODEL_COUNT > 0 && `（${NEW_WINDOW_DAYS} 天内新发布 ${NEW_MODEL_COUNT} 个）`} · 口径见
             <Link href="/methodology" className="mr-link" style={{ marginLeft: 4 }}>
               方法论
             </Link>

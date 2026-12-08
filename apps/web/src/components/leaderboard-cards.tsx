@@ -4,7 +4,8 @@ import Link from "next/link";
 import { Message } from "@arco-design/web-react";
 import type { UIModelRecord } from "@/lib/types";
 import { useCompare } from "@/context/compare";
-import { DeltaText, OpenTag, RankBadge, TierBadge } from "./badges";
+import { daysSinceRelease, isNewRelease } from "@/lib/freshness";
+import { DeltaText, NewBadge, OpenTag, RankBadge, TierBadge } from "./badges";
 import { ProductLogo } from "./model-logo";
 
 function CheckBox({ checked }: { checked: boolean }) {
@@ -94,6 +95,9 @@ export function LeaderboardCards({ models }: { models: UIModelRecord[] }) {
                 >
                   {m.name}
                 </Link>
+                {isNewRelease(m.releaseDate) && (
+                  <NewBadge days={daysSinceRelease(m.releaseDate)} />
+                )}
                 <span
                   style={{
                     flex: "none",

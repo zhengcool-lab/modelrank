@@ -4,12 +4,14 @@ import { Suspense, useMemo, useRef, useState, useEffect } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { UI_MODELS } from "@/lib/seed-data";
+import { daysSinceRelease, isNewRelease } from "@/lib/freshness";
 import { UI_NEWS } from "@/lib/news-data";
 import { getHotSearches, matchModelsByQuery } from "@/lib/derived-data";
 import { NavHeader } from "@/components/nav-header";
 import { Footer } from "@/components/footer";
 import { PageHeader } from "@/components/page-header";
 import { ProductLogo } from "@/components/model-logo";
+import { NewBadge } from "@/components/badges";
 
 /** 关键词高亮：大小写不敏感匹配（中文天然小写无关），React 自动转义文本节点 */
 function Highlight({ text, kw }: { text: string; kw: string }) {
@@ -170,7 +172,10 @@ function SearchInner() {
       <style>{`
         .sr-row { display: flex; align-items: center; gap: 12px; padding: 12px 20px; border-bottom: 1px solid var(--mr-border-soft); }
         .sr-main { flex: 1 1 auto; min-width: 0; }
-        .sr-title { font-size: 14; font-weight: 600; color: var(--mr-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .sr-title { font-size: 14px; font-weight: 600; color: var(--mr-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        /* 模型名 + NEW 徽章同行：名字自己缩略，徽章不被挤掉、也不压字 */
+        .sr-name-row { display: flex; align-items: center; gap: 6px; }
+        .sr-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
         .sr-sub { font-size: 12; color: var(--mr-text-3); margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
         .sr-side { flex: 0 0 auto; font-size: 13; white-space: nowrap; }
         .sr-news { flex: 1 1 auto; min-width: 0; }
@@ -429,7 +434,14 @@ function SearchInner() {
                   <Link key={m.id} href={`/detail/${m.id}`} className="sr-row" style={{ textDecoration: "none", height: "auto" }}>
                     <ProductLogo modelId={m.id} modelName={m.name} size={36} radius={8} />
                     <div className="sr-main">
-                      <div className="sr-title"><Highlight text={m.name} kw={kw} /></div>
+                      <div className="sr-title sr-name-row">
+                        <span className="sr-name">
+                          <Highlight text={m.name} kw={kw} />
+                        </span>
+                        {isNewRelease(m.releaseDate) && (
+                          <NewBadge days={daysSinceRelease(m.releaseDate)} />
+                        )}
+                      </div>
                       <div className="sr-sub">
                         <Highlight text={m.vendor} kw={kw} /> · {m.openSource ? "开源" : "闭源"}
                       </div>
