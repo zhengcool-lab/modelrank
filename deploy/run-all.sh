@@ -66,6 +66,25 @@ log "2/5 生成前端数据 ..."
 cd "$REPO/apps/web"
 node scripts/update-news.mjs >>"$LOG" 2>&1
 
+# ---- 2.4 数据护栏：模型条数骤降 = 抓取失败，禁止覆盖生产 ----
+# 12-10 / 12-13 事故：本地 9090 代理未起 → AA 直连超时 → merged 无 AA 行 →
+# UI 模型 0 条 → 仍照常构建部署并提交，线上「已收录 0 个模型」。
+# 护栏：本条数 < 40，或比 HEAD 版本少 10% 以上，即判定抓取失败，回滚 seed 并中止。
+NEW_COUNT=$(grep -c 'id: "' "$REPO/apps/web/src/lib/seed-data.ts" || true)
+OLD_COUNT=$(git -C "$REPO" show HEAD:apps/web/src/lib/seed-data.ts 2>/dev/null | grep -c 'id: "' || true)
+NEW_COUNT=${NEW_COUNT:-0}; OLD_COUNT=${OLD_COUNT:-0}
+if [ "$NEW_COUNT" -lt 40 ]; then
+  log "❌ 模型条数异常：本次仅 $NEW_COUNT 条（下限 40），判定抓取失败，回滚 seed 并中止"
+  git -C "$REPO" checkout HEAD -- apps/web/src/lib/seed-data.ts
+  exit 1
+fi
+if [ "$OLD_COUNT" -gt 0 ] && [ "$NEW_COUNT" -lt $((OLD_COUNT * 90 / 100)) ]; then
+  log "❌ 模型条数骤降：本次 $NEW_COUNT / 上次 $OLD_COUNT（阈值 90%），判定抓取失败，回滚 seed 并中止"
+  git -C "$REPO" checkout HEAD -- apps/web/src/lib/seed-data.ts
+  exit 1
+fi
+log "2.4/5 数据护栏通过：$NEW_COUNT 条（上次 $OLD_COUNT）"
+
 # ---- 2.5 Agent 产品定价核对（非阻断） ----
 # 逐个抓官方定价页，检查「已记录的价位是否仍出现在页面」，核对通过才刷新 priceCheckedAt。
 # 抓不到/看不到价格的产品保持原核对日，绝不因为「今天跑过脚本」就把日期改成今天。
