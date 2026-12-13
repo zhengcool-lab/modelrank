@@ -1,0 +1,61 @@
+========================================================
+ModelRank 新模型发现报告　　生成时间：2026-12-13（CST）
+========================================================
+
+【本期异常：AA 当日抓取失败，已止损】
+12-13 08:30 定时任务启动时，本地 127.0.0.1:9090 代理未运行，AA 直连三次
+超时（Errno 60），merged 仅 161 条且不含任何 AA 行；gen-ui-models 产出 0 条
+UI 模型，run-all.sh 仍照常构建、部署、提交（a0ed7a7），线上首页一度显示
+「已收录 0 个模型」。
+处置：回滚 seed-data.ts 到 12-12 快照（374 条，其中 UI 顶层模型 67 个），
+重新构建部署（dc47330d），线上恢复；run-all.sh 增 2.4 护栏（模型条数 < 40
+或比 HEAD 少 10% 即回滚并中止）；巡检详情页样本 gpt-6-2-astra 已退榜，改用
+gpt-6-3-astra。巡检 126/0。
+
+【对比基线说明】
+A. AA 全量快照：data-pipeline/out/aa_models_full.json，2026-12-12 08:32 抓取，
+   800 条记录（含各推理档位变体）。
+B. 生产快照：apps/web/src/lib/seed-data.ts，UI 顶层模型 67 个（12-12 版本）。
+注：今日 AA 榜单页从本机与云主机均不可达（直连超时），本期无法产出"新增于
+12-12 之后"的确定增量；以下为 11-13 以来（近 30 天）AA 收录模型与生产快照
+的差异，供评估。
+
+【已入库：近 30 天发布且已在 UI_MODELS（16 个基座）】
+GPT-6.3 Astra（12-11，II 64.0 Max 档）、Beam 2.0（12-11）、Nanbeige4.3-3B
+（12-10）、Muse Ember 1.1（12-08）、Solar Mini 4.5（12-08）、Ling 3.2 Flash
+（12-05）、Qwen4 35B A3B（12-04）、MiniMax-M4（12-03）、GLM-5.4（12-02）、
+Step 5（11-30）、Ling-3.2-air（11-23）、Inkling 2 Mini（11-20）、Gemini 4
+Neon（11-18）、GPT-6.2 Sol（11-17）、Tencent Hy4 Flash（11-16）、Qwen4 Max
+（11-16）。以上均已带「新发布」标注。
+
+【待评估：AA 已收录、生产未入库，且已找到官方来源】
+1. Nex AGI（上海创智学院）/ Nex N3-Flash-Preview
+   AA: 2026-12-11 收录，II 28.96（max 档）；官方页面标注 AA II 30.32（v5.0.2）
+   规格：266B 总参数 / 13B 激活，原生上下文 1M，开放权重（Nex-N3-266B-Base 12-08 开源）
+   官方页: https://nex.sii.edu.cn/
+   报道: https://nw.eastday.com/bjzx/20261212/692b2e3ab8144d4698ffd53794a45c30.html
+   未入库原因：厂商 "Nex AGI" 不在 gen-ui-models.py 的 MAJOR_VENDORS 白名单
+   建议：加入白名单（AA 已评测、有官方站、权重开源），图标需新建 nex 家族资源，
+         暂用首字母方块兜底
+2. Microsoft / MAI Code 2.1
+   AA: 2026-12-10 收录，Coding Agent Index v2.1 53.5，$0.52/任务
+   官方发布：Microsoft AI 官方 X 账号（2026-12-10），暂无独立模型卡/定价页
+   状态：AA 标注「No publicly available API」；无稳定官方文档 URL
+   建议：暂不入库；等 GitHub Copilot / Microsoft Foundry 上线并发布模型卡后再评估
+
+【AA 有收录、但本次未取得官方公告 URL（仅记录，不评估）】
+Amazon Ergo（12-01）、Mi:dm K 3.0 Pro（11-29，Korea Telecom）、
+ERNIE 5.5 Flash Preview（11-23，百度，历史遗留待评估）、
+LingSante-3.1-flash（11-22）、MAI Code 2（11-17）、Astra for Law 6.2（11-17）、
+JoyAI-VL-Preview（11-17）、MiniCPM5-15B-A2.5B（12-03，OpenBMB）、
+GPT-6.2 Astra（11-17，已被 6.3 取代，AA 已退榜）。
+
+【图标缺口核对】
+本期未新增入库模型，model-logo.tsx 无需变更。
+若拍板入库 Nex N3，需在 model-logo.tsx 增 "nex-n3" 家族映射（源待补，先用
+首字母方块，同 grok-4-7 先例）。
+
+【遗留】
+- 本地 9090 代理是 AA 唯一可用通道（直连/云主机均超时）；代理未启动时当日数据
+  必然缺失，护栏只能阻止坏数据上线，不能补数据。
+- 待代理恢复后重跑 bash deploy/run-all.sh，即可自动把 12-12 以来的 AA 变化补齐。
