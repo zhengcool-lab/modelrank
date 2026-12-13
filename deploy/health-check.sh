@@ -48,7 +48,7 @@ echo "" | tee -a "$OUT"
 
 # ---- 1. 页面可达性 ----
 echo "--- 页面可达性 ---" | tee -a "$OUT"
-for path in "/" "/detail/gpt-6-2-astra" "/detail/gemini-4-carbon" "/news" "/compare" "/cost"; do
+for path in "/" "/detail/gpt-6-3-astra" "/detail/gemini-4-carbon" "/news" "/compare" "/cost"; do
   code=$(code_of "$BASE$path")
   ck "GET $path → HTTP ${code}" "[ \"${code}\" = \"200\" ]"
 done
