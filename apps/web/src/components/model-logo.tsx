@@ -38,6 +38,10 @@ const VENDOR_SLUG: Record<string, string> = {
   IBM: "ibm",
   "Institute of Foundation Models": "ifm",
   "Inclusion AI": "inclusion-ai",
+  // 2026-12-14 破例收录上海创智学院（Nex 系列）：AA 侧 creator 为 Shanghai Innovation Institute，
+  // UI 用品牌名 Nex AGI；图标取自官网 nex.sii.edu.cn 的内联 svg favicon。
+  "Nex AGI": "nex",
+  "Shanghai Innovation Institute": "nex",
 };
 
 /**
@@ -70,6 +74,7 @@ const VENDOR_EXT: Record<string, "png" | "svg"> = {
   lg: "png",
   ibm: "png",
   ifm: "png",
+  nex: "svg",
 };
 
 /**
@@ -175,6 +180,15 @@ const MODEL_LOGO: Record<string, string> = {
   "nvidia-nemotron-3-nano-4b": "nvidia.svg",
   "gemma-4-e4b": "gemini.png",
   "gemma-4-26b-a4b": "gemini.png",
+
+  // 2026-12-14：补上 12-04 之后新入选但漏映射的家族图标（此前线上显示首字母方块）。
+  // 上海创智学院 Nex N3 破例收录，图标为官网内联 svg；Solar Mini 4.5（Upstage）无品牌标，仍走首字母兜底。
+  "gpt-6-3-astra": "openai.png",
+  "muse-ember-1-1": "meta.svg",
+  "ling-3-2-flash": "inclusion-ai.png",
+  "beam-2-0": "reflection.png",
+  "nanbeige4-3-3b": "nanbeige.svg",
+  "nex-n3-flash-preview": "nex.svg",
 };
 
 /**

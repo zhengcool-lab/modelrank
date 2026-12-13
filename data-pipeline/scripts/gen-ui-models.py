@@ -35,6 +35,8 @@ VENDOR_CREATOR = {
     "Xiaomi": "xiaomi", "LG AI Research": "lg", "IBM": "ibm",
     "Institute of Foundation Models": "ifm",
     "China Mobile": "china-mobile", "Upstage": "upstage", "Apodex": "apodex",
+    # 2026-12-14 破例收录上海创智学院 Nex 系列
+    "Nex AGI": "sii",
 }
 # AA 评测子项（真实数据）：pct = 0-1 概率转百分比，pts = 原始分
 BENCH_SPECS = [
@@ -218,12 +220,37 @@ def parse_num(raw) -> float | None:
 def main() -> None:
     data = json.load(open(MODELS_JSON, encoding="utf-8"))
     models = data if isinstance(data, list) else data.get("models", [])
-    rows = [
-        m for m in models
-        if str(m.get("source_url", "")).startswith(AA_PREFIX)
-        and m.get("vendor") in MAJOR_VENDORS
-        and m.get("score") is not None
-    ]
+    # 2026-12-14 用户拍板破例收录：AA 榜单把上海创智学院（Nex 系列，creator.slug=sii）
+    # 归到 vendor="Other"，白名单按 vendor 匹配不到，只能靠 enrich 的 creator.slug 识别，
+    # 命中后把展示厂商名覆盖成品牌名 Nex AGI。
+    EXTRA_CREATOR = {"sii": "Nex AGI"}
+    enrich_all = load_enrich()
+    en_by_slug0 = {m["slug"]: m for m in enrich_all}
+    en_by_name0: dict[str, dict] = {}
+    for m in enrich_all:
+        for k in (m.get("name"), m.get("shortName")):
+            if k:
+                en_by_name0.setdefault(k.strip().lower(), m)
+                en_by_name0.setdefault(base_of(k).strip().lower(), m)
+
+    def creator_slug_of(row: dict) -> str | None:
+        slug = (row.get("source_url") or "").rstrip("/").split("/")[-1]
+        en = (en_by_slug0.get(slug)
+              or en_by_name0.get(base_of(row["name"]).lower())
+              or en_by_name0.get(row["name"].lower()))
+        c = (en or {}).get("creator") or {}
+        return c.get("slug") if isinstance(c, dict) else None
+
+    rows = []
+    for m in models:
+        if not str(m.get("source_url", "")).startswith(AA_PREFIX) or m.get("score") is None:
+            continue
+        if m.get("vendor") in MAJOR_VENDORS:
+            rows.append(m)
+            continue
+        cs = creator_slug_of(m)
+        if cs in EXTRA_CREATOR:
+            rows.append({**m, "vendor": EXTRA_CREATOR[cs]})
     # 基座去重：保留每基座 II 最高
     best: dict[str, dict] = {}
     for m in rows:
@@ -247,14 +274,9 @@ def main() -> None:
     fd = fetch_date()
     md = fd[5:]  # MM-DD
 
-    # AA enrich（按 slug 精确匹配，失败回退名字匹配）
-    enrich_all = load_enrich()
-    en_by_slug = {m["slug"]: m for m in enrich_all}
-    en_by_name: dict[str, dict] = {}
-    for m in enrich_all:
-        for k in (m.get("name"), m.get("shortName")):
-            if k:
-                en_by_name.setdefault(k.strip().lower(), m)
+    # AA enrich（按 slug 精确匹配，失败回退名字匹配）——索引已在筛选阶段建好，直接复用
+    en_by_slug = en_by_slug0
+    en_by_name = en_by_name0
 
     # 按 creator 分组的全量库（厂商构成 / 同厂商模型）
     by_creator: dict[str, list[dict]] = {}
