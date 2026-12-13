@@ -1,4 +1,4 @@
-=== ModelRank 健康巡检 2026-12-14 02:34:27 ===
+=== ModelRank 健康巡检 2026-12-14 02:43:01 ===
 目标: https://modelrank-1br.pages.dev
 
 --- 页面可达性 ---
@@ -32,6 +32,7 @@
 ✅ GET /product-logos/minimax.png → HTTP 200
 ✅ GET /product-logos/mistral.png → HTTP 200
 ✅ GET /product-logos/nanbeige.svg → HTTP 200
+✅ GET /product-logos/nex.svg → HTTP 200
 ✅ GET /product-logos/nvidia.svg → HTTP 200
 ✅ GET /product-logos/openai.png → HTTP 200
 ✅ GET /product-logos/qwen.png → HTTP 200
@@ -55,6 +56,7 @@
 ✅ GET /vendor-logos/minimax.png → HTTP 200
 ✅ GET /vendor-logos/mistral.svg → HTTP 200
 ✅ GET /vendor-logos/moonshot.png → HTTP 200
+✅ GET /vendor-logos/nex.svg → HTTP 200
 ✅ GET /vendor-logos/nvidia.svg → HTTP 200
 ✅ GET /vendor-logos/openai.svg → HTTP 200
 ✅ GET /vendor-logos/stepfun.svg → HTTP 200
@@ -126,13 +128,13 @@
 ✅ 官方定价页仍含全部基准价位/档位（无改价告警）
 ✅ 套餐价与核对基准一致（agent-data.ts ↔ agent-pricing.json）
 --- 数据完整性 ---
-✅ UI_MODELS 模型数量 ≥ 30（实际 67）
+✅ UI_MODELS 模型数量 ≥ 30（实际 68）
 ✅ priceLevel 存在 high 级（实际 10 个，非 0 说明价格分级真实）
-✅ priceEstimated=true 标注 ≤ 模型数（实际 18，属诚实占位标注，非错误）
-✅ seed 内 30 天内新发布模型 ≥ 1（实际 16 个）
-✅ 线上首页渲染 NEW 徽章（实际 32 个，桌面表+移动卡各一份）
+✅ priceEstimated=true 标注 ≤ 模型数（实际 19，属诚实占位标注，非错误）
+✅ seed 内 30 天内新发布模型 ≥ 1（实际 17 个）
+✅ 线上首页渲染 NEW 徽章（实际 34 个，桌面表+移动卡各一份）
 ✅ news-data.ts 新闻条数 ≥ 10（实际 30）
 --- 性能预算 ---
-✅ 首页传输体积（gzip）< 60000 字节（实际 23104；raw 556426）
+✅ 首页传输体积（gzip）< 60000 字节（实际 23259；raw 566315）
 
-=== 巡检结果：通过 126 / 失败 0 ===
+=== 巡检结果：通过 128 / 失败 0 ===
