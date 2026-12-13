@@ -59,3 +59,17 @@ GPT-6.2 Astra（11-17，已被 6.3 取代，AA 已退榜）。
 - 本地 9090 代理是 AA 唯一可用通道（直连/云主机均超时）；代理未启动时当日数据
   必然缺失，护栏只能阻止坏数据上线，不能补数据。
 - 待代理恢复后重跑 bash deploy/run-all.sh，即可自动把 12-12 以来的 AA 变化补齐。
+
+────────────────────────────────────────
+[2026-12-14 02:45 更新] 用户拍板「破例收进来」已落地
+  Nex N3-Flash-Preview（厂商展示名 Nex AGI / AA creator=Shanghai Innovation Institute, slug=sii）
+  入库方式：gen-ui-models.py 新增 EXTRA_CREATOR={"sii":"Nex AGI"}，按 enrich creator.slug 兜底匹配
+            （AA 榜单把该厂商归到 vendor="Other"，vendor 白名单无法命中）
+  数据：II 30.0（榜单）/ 30.32（AA 详情 max 档）、266B 总参 / 13B 激活、1M 上下文、发布 2026-12-11
+  价格：无公开 API 定价，priceInput/Output=0 + priceEstimated=true，详情页显示「待核对」，不出现在 /cost
+  图标：官网 nex.sii.edu.cn 内联 svg favicon → product-logos/nex.svg + vendor-logos/nex.svg，
+        MODEL_LOGO["nex-n3-flash-preview"]="nex.svg"，VENDOR_SLUG["Nex AGI"]="nex"
+  顺带补齐：gpt-6-3-astra→openai.png、muse-ember-1-1→meta.svg、ling-3-2-flash→inclusion-ai.png、
+            beam-2-0→reflection.png、nanbeige4-3-3b→nanbeige.svg（此前线上是首字母方块）
+  提交：1252fed（数据+代码+图标）、dafad12（巡检日志）
+  验证：线上 68 个模型、Nex 详情 200、NEW 徽章 34 处（17 个模型×2）、巡检 128/0
