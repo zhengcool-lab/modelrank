@@ -25,7 +25,7 @@ source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/env.sh"
 log() { echo "[$(date '+%F %T')] $*" | tee -a "$LOG"; }
 
 for bin in node pnpm; do
-  command -v "$bin" >/dev/null 2>&1 || { log "❌ 找不到 $bin（PATH=$PATH），中止"; exit 1; }
+  command -v "$bin" >/dev/null 2>&1 || { log "❌ 找不到 ${bin}（PATH=${PATH}），中止"; exit 1; }
 done
 
 # ---- 互斥锁（macOS 无 flock，用 mkdir 原子锁 + trap 清理） ----
@@ -79,11 +79,11 @@ if [ "$NEW_COUNT" -lt 40 ]; then
   exit 1
 fi
 if [ "$OLD_COUNT" -gt 0 ] && [ "$NEW_COUNT" -lt $((OLD_COUNT * 90 / 100)) ]; then
-  log "❌ 模型条数骤降：本次 $NEW_COUNT / 上次 $OLD_COUNT（阈值 90%），判定抓取失败，回滚 seed 并中止"
+  log "❌ 模型条数骤降：本次 ${NEW_COUNT} / 上次 ${OLD_COUNT}（阈值 90%），判定抓取失败，回滚 seed 并中止"
   git -C "$REPO" checkout HEAD -- apps/web/src/lib/seed-data.ts
   exit 1
 fi
-log "2.4/5 数据护栏通过：$NEW_COUNT 条（上次 $OLD_COUNT）"
+log "2.4/5 数据护栏通过：${NEW_COUNT} 条（上次 ${OLD_COUNT}）"
 
 # ---- 2.5 Agent 产品定价核对（非阻断） ----
 # 逐个抓官方定价页，检查「已记录的价位是否仍出现在页面」，核对通过才刷新 priceCheckedAt。
