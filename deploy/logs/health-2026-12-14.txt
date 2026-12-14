@@ -1,4 +1,4 @@
-=== ModelRank 健康巡检 2026-12-14 02:43:01 ===
+=== ModelRank 健康巡检 2026-12-14 11:10:32 ===
 目标: https://modelrank-1br.pages.dev
 
 --- 页面可达性 ---
@@ -15,9 +15,11 @@
 ✅ GET /detail/nemotron-3-ultra → 308 至 nemotron-3-ultra-550b-a55b
 ✅ GET /detail/nemotron-3-nano-4b → 308 至 nvidia-nemotron-3-nano-4b
 --- 关键资源 ---
+✅ GET /product-logos/amazon.png → HTTP 200
 ✅ GET /product-logos/claude.png → HTTP 200
 ✅ GET /product-logos/cohere.png → HTTP 200
 ✅ GET /product-logos/deepseek.png → HTTP 200
+✅ GET /product-logos/ernie-4-0-turbo.png → HTTP 200
 ✅ GET /product-logos/gemini.png → HTTP 200
 ✅ GET /product-logos/glm.png → HTTP 200
 ✅ GET /product-logos/grok.png → HTTP 200
@@ -40,6 +42,7 @@
 ✅ GET /product-logos/step.png → HTTP 200
 ✅ GET /product-logos/xiaomi.png → HTTP 200
 ✅ GET /vendor-logos/alibaba.png → HTTP 200
+✅ GET /vendor-logos/amazon.png → HTTP 200
 ✅ GET /vendor-logos/anthropic.png → HTTP 200
 ✅ GET /vendor-logos/baichuan.png → HTTP 200
 ✅ GET /vendor-logos/baidu.png → HTTP 200
@@ -128,13 +131,13 @@
 ✅ 官方定价页仍含全部基准价位/档位（无改价告警）
 ✅ 套餐价与核对基准一致（agent-data.ts ↔ agent-pricing.json）
 --- 数据完整性 ---
-✅ UI_MODELS 模型数量 ≥ 30（实际 68）
+✅ UI_MODELS 模型数量 ≥ 30（实际 70）
 ✅ priceLevel 存在 high 级（实际 10 个，非 0 说明价格分级真实）
 ✅ priceEstimated=true 标注 ≤ 模型数（实际 19，属诚实占位标注，非错误）
-✅ seed 内 30 天内新发布模型 ≥ 1（实际 17 个）
-✅ 线上首页渲染 NEW 徽章（实际 34 个，桌面表+移动卡各一份）
+✅ seed 内 30 天内新发布模型 ≥ 1（实际 19 个）
+✅ 线上首页渲染 NEW 徽章（实际 38 个，桌面表+移动卡各一份）
 ✅ news-data.ts 新闻条数 ≥ 10（实际 30）
 --- 性能预算 ---
-✅ 首页传输体积（gzip）< 60000 字节（实际 23259；raw 566315）
+✅ 首页传输体积（gzip）< 60000 字节（实际 23604；raw 583278）
 
-=== 巡检结果：通过 128 / 失败 0 ===
+=== 巡检结果：通过 131 / 失败 0 ===

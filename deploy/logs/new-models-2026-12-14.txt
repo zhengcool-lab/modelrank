@@ -1,0 +1,57 @@
+ModelRank 新模型发现报告 · 2026-12-14（人工触发，TaskID 15135901181442）
+================================================================
+
+一、AA 榜单对比（out/aa_models_full.json，本次抓取 2026-12-14 11:07，800 个模型）
+----------------------------------------------------------------
+· releaseDate >= 2026-12-12 的新记录：0 条 —— 12-13、12-14 两天 AA 没有收录任何新发布模型。
+· 近 30 天（>= 2026-11-13）AA 有智能指数、但生产未入库的基座：5 个（与 12-13 一致，无新增）
+    Joy Future Academy  JoyAI-VL-Preview       II 27.92  无公开单价
+    Baidu              ERNIE 5.5 Flash Preview II 31.29  $0.28 / $1.13
+    Korea Telecom      Mi:dm K 3.0 Pro          II 10.58  无公开单价（低于 B 档线）
+    Amazon             Amazon Ergo             II 38.02  $1.00 / $3.00
+    OpenBMB/面壁       MiniCPM5-15B-A2.5B       II 10.85  $0.00 / $0.00（端侧开源）
+· 另有 Microsoft MAI Code 2.1（12-10）仍无 II 分、无公开 API，维持只登记。
+
+二、双源验证结果
+----------------------------------------------------------------
+【确认入库 2 个】官方公告 + AA 收录 双源齐备
+1) Amazon Ergo（Amazon / AWS，2026-12-01）
+   官方：https://www.aboutamazon.com/amazon-ergo
+         https://aws.amazon.com/ru/about-aws/whats-new/2026/11/amazon-ergo-open-weight-foundation-model-amazon-bedrock/
+   AA：slug=amazon-ergo，II 38.02
+   规格：1.1T 总参 / 55B 激活 MoE、1M 上下文、开源权重（Amazon Ergo Open Weight License）、
+        Bedrock $1/M 输入、$3/M 输出，>400 tok/s（Turbo 2,200 tok/s）
+   入库：vendor=Amazon（AA 榜单把 creator 归到 vendor="Other"，靠 creator.slug=aws 兜底识别）
+2) 百度 ERNIE 5.5 Flash Preview（2026-11-11 发布 / 11-23 AA 收录 / 11-24 开源）
+   官方：https://www.xinhuanet.com/tech/20261111/183aa161e70b4942b622e10b5e3da605/c.html
+         https://openbmb.cn/docs/changelog（对照 MiniCPM 同日开源信息）
+   AA：slug=ernie-5-5-flash，II 31.29
+   规格：280B 总参 / 14B 激活、1M 上下文、Apache 2.0 开源权重、千帆 API $0.28/M 输入、$1.13/M 输出
+   入库：vendor=Baidu（原先不在 MAJOR_VENDORS，本次加入）
+
+【仅登记，不入库】理由已核
+· MiniCPM5-15B-A2.5B（OpenBMB/面壁智能，12-04 发布）
+  官方：https://openbmb.cn/docs/changelog ，https://openbmb.cn/model/minicpm5-15b
+  II 10.85（C 档，端侧 15B），低于站点收录门槛（B 档 25 分），不占榜。
+· JoyAI-VL-Preview（京东，11-17）II 27.92，但无公开 API 定价，无法给出成本口径，暂缓。
+· Mi:dm K 3.0 Pro（韩国电信，11-29）II 10.58，C 档，暂缓。
+· MAI Code 2.1（Microsoft，12-10）无公开 API/模型卡，AA 标注 No publicly available API。
+· Nex N3-Flash-Preview 已于 12-14 破例入库（见 new-models-2026-12-13.txt 补记）。
+
+三、图标映射（gen-ui-models.py 缺图标清单）
+----------------------------------------------------------------
+本次入库后剩余 4 个，均为已知无官方图标源的例外（首字母方块兜底）：
+  solar-mini-4-5、jt-4-1-flash-236b-a21b、apodex-1-1、solar-pro-4
+新增映射：
+  amazon-ergo            → amazon.png（AWS 官网 apple/favicon 转 512，橙底白笑标）
+  ernie-5-5-flash-preview → ernie-4-0-turbo.png（ERNIE 家族六边形标复用）
+厂商图标：product-logos/amazon.png、vendor-logos/amazon.png 新增；baidu.png 已有
+
+四、闭环与验证
+----------------------------------------------------------------
+· 管道：merged 343→ 生成 UI_MODELS 70 个（原 68 + 2）
+· 护栏：2.4/5 通过（383 条 / 上次 376）
+· 部署：https://modelrank-1br.pages.dev ，wrangler 成功
+· 线上核验：首页「已收录 70 个模型」，NEW 徽章 38 处（19 个 30 天内新发布 × 桌面表+移动卡）
+  /detail/amazon-ergo 200、/detail/ernie-5-5-flash-preview 200，两者图标资源 200
+· 巡检：131 通过 / 0 失败
