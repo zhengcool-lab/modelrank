@@ -42,6 +42,9 @@ const VENDOR_SLUG: Record<string, string> = {
   // UI 用品牌名 Nex AGI；图标取自官网 nex.sii.edu.cn 的内联 svg favicon。
   "Nex AGI": "nex",
   "Shanghai Innovation Institute": "nex",
+  // 2026-12-14 破例收录 Amazon Ergo / 百度 ERNIE 5.5 Flash Preview
+  Amazon: "amazon",
+  Baidu: "baidu",
 };
 
 /**
@@ -75,6 +78,7 @@ const VENDOR_EXT: Record<string, "png" | "svg"> = {
   ibm: "png",
   ifm: "png",
   nex: "svg",
+  amazon: "png",
 };
 
 /**
@@ -189,6 +193,9 @@ const MODEL_LOGO: Record<string, string> = {
   "beam-2-0": "reflection.png",
   "nanbeige4-3-3b": "nanbeige.svg",
   "nex-n3-flash-preview": "nex.svg",
+  // 2026-12-14 收录：Amazon Ergo 用 AWS 官网图标；百度 ERNIE 5.5 复用 ERNIE 家族六边形标。
+  "amazon-ergo": "amazon.png",
+  "ernie-5-5-flash-preview": "ernie-4-0-turbo.png",
 };
 
 /**

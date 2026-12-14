@@ -37,6 +37,8 @@ VENDOR_CREATOR = {
     "China Mobile": "china-mobile", "Upstage": "upstage", "Apodex": "apodex",
     # 2026-12-14 破例收录上海创智学院 Nex 系列
     "Nex AGI": "sii",
+    # 2026-12-14 破例收录
+    "Amazon": "aws", "Baidu": "baidu",
 }
 # AA 评测子项（真实数据）：pct = 0-1 概率转百分比，pts = 原始分
 BENCH_SPECS = [
@@ -63,6 +65,9 @@ MAJOR_VENDORS = {
     "Xiaomi", "LG AI Research", "IBM", "Institute of Foundation Models",
     # 2026-12-04：用户拍板入库的三家非主流厂商，AA 有真实指数分，需留在 UI_MODELS
     "China Mobile", "Upstage", "Apodex",
+    # 2026-12-14 破例收录：Amazon Ergo（vendor 被 AA 归到 Other，靠 creator.slug=aws 兜底识别）、
+    # 百度 ERNIE 5.5 Flash Preview（vendor=Baidu，AA 有真实指数 31 与 $0.28/$1.13 单价）
+    "Baidu",
 }
 # 开源权重模型（名字规则判断；优先用 AA enrich 的 isOpenWeights，这里是回退）
 OPEN_PATTERNS = ["gpt-oss", "Qwen3.8 27B", "Qwen3.5 Omni Plus", "Llama", "Phi",
@@ -223,7 +228,7 @@ def main() -> None:
     # 2026-12-14 用户拍板破例收录：AA 榜单把上海创智学院（Nex 系列，creator.slug=sii）
     # 归到 vendor="Other"，白名单按 vendor 匹配不到，只能靠 enrich 的 creator.slug 识别，
     # 命中后把展示厂商名覆盖成品牌名 Nex AGI。
-    EXTRA_CREATOR = {"sii": "Nex AGI"}
+    EXTRA_CREATOR = {"sii": "Nex AGI", "aws": "Amazon"}
     enrich_all = load_enrich()
     en_by_slug0 = {m["slug"]: m for m in enrich_all}
     en_by_name0: dict[str, dict] = {}
